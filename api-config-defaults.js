@@ -4,6 +4,13 @@ function generateId() {
 }
 module.exports = {
   defaultApiConfigs: [
+    // {
+    //   name: "deepseek-Test",
+    //   provider: "deepseek",
+    //   apiUrl: "https://chat.deepseek.com/api/v0/chat/completion",
+    //   apiKey: "sk-1140a4efb4d74f569ad279ca983430bd",
+    //   selectedModel: "deepseek-reasoner",
+    // },
     {
       name: "wgg",
       provider: "deepseek",

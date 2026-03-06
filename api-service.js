@@ -410,27 +410,29 @@ class APIService {
       );
 
       // 🎯 极简消息格式，最小化 token 消耗
-      // 只保留最必要的信息，移除冗余部分
-      const userMessage = messages[messages.length - 1].content;
-      const shortUserMsg = userMessage.substring(0, 50);  // 仅保留前 50 个字符
-      
+      // 获取最后一条用户消息的内容（可能包含文档信息）
+      const userContent = messages[messages.length - 1].content;
+
       const visionMessages = [
         ...messages.slice(0, -1),
         {
           role: "user",
-          // 极简格式：无空行、无重复标记、最小文本
-          content: `分析图片（${shortUserMsg}...）\ndata:image/jpeg;base64,${compressedImage}`,
+          // 🎯 保留完整的用户消息（包含文档信息），然后添加图片
+          content: `${userContent}\n\ndata:image/jpeg;base64,${compressedImage}`,
         },
       ];
 
-      console.log(`🔗 ${name} API - 发送极简格式（token 优化）`);
+      console.log(`🔗 ${name} API - 发送格式（带文档和图片）`);
+      console.log(
+        `   总消息字符数: ${visionMessages[visionMessages.length - 1].content.length}`,
+      );
 
       const response = await axios.post(
         apiUrl,
         {
           model: selectedModel,
           messages: visionMessages,
-          max_tokens: 500,  // 🎯 进一步降低到 500（从 1000）
+          max_tokens: 500, // 🎯 进一步降低到 500（从 1000）
           temperature: 0.3, // 降低创意度，减少 token
         },
         {
@@ -665,7 +667,34 @@ class APIService {
         );
         finalUrl = apiUrl.replace(/\/v1\/?$/, "/v1/chat/completions");
       }
-      console.log("callOpenAICompatible -> 最终 URL:", apiUrl, finalUrl);
+      console.log("callOpenAICompatible -> 最终 URL:", finalUrl);
+
+      // 🎯 关键诊断：查看最后一条消息的内容
+      const lastMsg = messages[messages.length - 1];
+      console.log(`\n📊 ===== 发送给 ${name} API 的最后一条消息 =====`);
+      console.log(`消息长度: ${(lastMsg?.content || "").length} 字符`);
+      if ((lastMsg?.content || "").includes("【文档附件】")) {
+        console.log(`✅ 发现文档附件标记！`);
+        const docMatch = (lastMsg?.content || "").match(/【文件.*?】/g);
+        if (docMatch) {
+          console.log(`📄 文档数量: ${docMatch.length}`);
+          docMatch.forEach((m, i) => console.log(`   ${i + 1}. ${m}`));
+        }
+      } else if (
+        (lastMsg?.content || "").includes("data:application/octet-stream")
+      ) {
+        console.log(`✅ 发现 Base64 数据!`);
+        const base64Matches = (lastMsg?.content || "").match(
+          /data:application\/octet-stream;base64,/g,
+        );
+        console.log(`📦 Base64 数据块: ${base64Matches?.length || 0} 个`);
+      } else {
+        console.log(`⚠️ 消息中未发现文档附件数据`);
+        console.log(
+          `消息摘录: ${(lastMsg?.content || "").substring(0, 150)}...`,
+        );
+      }
+      console.log(`===== 消息内容结束 =====\n`);
 
       const body = {
         model: selectedModel,
@@ -1254,6 +1283,31 @@ class APIService {
     let messagesForAPI = [...messages];
     const visionSupported = this.checkVisionSupport(activeConfig);
 
+    // 🎯 调试：输出消息结构
+    console.log(`\n📋 ===== 消息诊断 =====`);
+    console.log(`收到消息数: ${messages.length}`);
+    if (lastMessage) {
+      console.log(
+        `最后一条消息有附件字段: ${lastMessage.attachments ? "是" : "否"}`,
+      );
+      if (lastMessage.attachments) {
+        console.log(`附件数量: ${lastMessage.attachments.length}`);
+        if (lastMessage.attachments.length > 0) {
+          console.log(
+            `附件类型: ${lastMessage.attachments.map((a) => a.type).join(", ")}`,
+          );
+          lastMessage.attachments.forEach((att, idx) => {
+            const base64Len = att.base64 ? att.base64.length : 0;
+            console.log(
+              `  [${idx}] ${att.type} - ${att.name} (Base64: ${base64Len} 字符)`,
+            );
+          });
+        } else {
+          console.log(`⚠️ 附件字段为空数组 []`);
+        }
+      }
+    }
+
     if (hasAttachments) {
       // 1. 处理图片附件（用于视觉API）
       if (hasImage && visionSupported) {
@@ -1278,39 +1332,80 @@ class APIService {
         console.log("⚠️ 检测到图片但当前API不支持视觉，已移除图片数据");
       }
 
-      // 2. 处理所有附件（包括文档和图片信息）
-      // 移除 attachments 字段，将内容添加到消息文本中
+      // 2. 处理所有附件（特别是文档）
+      // 🎯 关键修复：将文档 Base64 数据包含在消息内容中（OpenAI 会处理）
       messagesForAPI = messages.map((msg, idx) => {
         if (idx === messages.length - 1 && msg.attachments) {
           const { attachments, ...msgWithoutAttachments } = msg;
-          let attachmentInfo = "";
+          let attachmentContent = "";
 
-          // 添加文档附件信息
+          // 处理文档附件 - 包含完整的 Base64 数据
           const docAttachments = attachments.filter(
             (a) => a.type === "document",
           );
           if (docAttachments.length > 0) {
-            attachmentInfo += `\n\n📄 文档附件 (${docAttachments.length} 个):\n`;
+            console.log(`📄 发送 ${docAttachments.length} 个文档附件`);
+            attachmentContent += `\n\n【文档附件】\n`;
             docAttachments.forEach((doc, idx) => {
-              const sizeKB = (doc.base64.length / 1024).toFixed(2);
-              attachmentInfo += `  ${idx + 1}. ${doc.name} (${sizeKB} KB) [base64数据]\n`;
+              // 🎯 极其关键：确保 doc.base64 是纯字符串，不包含 DOM 元素或对象
+              let base64Data = doc.base64;
+
+              // 检查并移除任何非字符串内容
+              if (typeof base64Data !== "string") {
+                console.warn(
+                  `⚠️ 警告：文件 ${idx + 1} 的 base64 不是字符串，类型为 ${typeof base64Data}`,
+                );
+                base64Data = String(base64Data || "");
+              }
+
+              // 如果 base64 包含 [object 这样的字符串，说明序列化出了问题
+              if (base64Data.includes("[object ")) {
+                console.error(
+                  `❌ 错误：文件 ${idx + 1} 包含序列化的对象，已跳过此文件`,
+                );
+                return; // 跳过这个文件，不添加到消息中
+              }
+
+              const sizeKB = (base64Data.length / 1024).toFixed(2);
+              // 🎯 关键：在消息内容中直接包含 Base64 数据，让 API 处理
+              attachmentContent += `\n【文件 ${idx + 1}: ${String(doc.name || "unknown")} (${sizeKB} KB)】\n`;
+              attachmentContent += `data:application/octet-stream;base64,${base64Data}\n`;
+              console.log(
+                `   ✅ 文件 ${idx + 1}: ${doc.name} (${sizeKB} KB) - Base64 数据完整`,
+              );
             });
           }
 
-          // 添加图片信息（如果不支持视觉）
+          // 处理图片附件 - 如果 API 不支持视觉，也在文本中说明
           if (!visionSupported && hasImage) {
             const imageAttachments = attachments.filter(
               (a) => a.type === "image",
             );
             if (imageAttachments.length > 0) {
-              attachmentInfo += `\n🖼️ 图片附件 (${imageAttachments.length} 个，当前配置不支持图片分析)\n`;
+              attachmentContent += `\n【图片附件】(当前API不支持图片分析，但已包含)\n`;
+              imageAttachments.forEach((img, idx) => {
+                const sizeKB = (img.base64.length / 1024).toFixed(2);
+                attachmentContent += `【图片 ${idx + 1}: ${img.name} (${sizeKB} KB)】\n`;
+              });
             }
           }
 
-          // 将附件信息添加到消息内容
-          if (attachmentInfo) {
+          // 将附件内容添加到消息
+          if (attachmentContent) {
             msgWithoutAttachments.content =
-              (msg.content || "") + attachmentInfo;
+              (msg.content || "") + attachmentContent;
+            console.log(
+              `📨 最终消息内容长度: ${msgWithoutAttachments.content.length} 字符`,
+            );
+
+            // 🎯 最后验证：确保消息不包含 [object 这样的字符串
+            if (msgWithoutAttachments.content.includes("[object ")) {
+              console.error("❌ 严重错误：消息中仍然包含序列化的对象！");
+              console.error(
+                "内容摘录:",
+                msgWithoutAttachments.content.substring(0, 300),
+              );
+            }
           }
 
           return msgWithoutAttachments;
@@ -1344,13 +1439,19 @@ class APIService {
       return await this.callClaude(messagesForAPI, activeConfig);
     } else if (provider === "deepseek") {
       // DeepSeek 专用处理（严格的 token 限制）
+      // 📌 注意：DeepSeek 中的 messagesForAPI 已经包含了文档信息
       if (hasValidImages) {
-        return await this.callDeepSeekWithVision(
+        // 如果有图片，使用视觉处理（但文档仍在消息文本中）
+        const result = await this.callDeepSeekWithVision(
           messagesForAPI,
           imageBase64Array[0],
           activeConfig,
         );
+        console.log(`📌 DeepSeek 视觉处理完成，消息中包含的文档已发送`);
+        return result;
       }
+      // 无图片时，普通处理（消息中包含的文档会被发送）
+      console.log(`📌 DeepSeek 普通处理（如有文档已包含在消息中）`);
       return await this.callOpenAICompatible(messagesForAPI, activeConfig);
     } else {
       // 其他 OpenAI 兼容的 API（ChatGPT、OpenAI 等）

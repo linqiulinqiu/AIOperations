@@ -1203,10 +1203,23 @@ async function sendMessage(isRegenerate = false) {
     content: question,
   };
 
+  // 🎯 诊断：检查 pendingAttachments 是否真的包含文件
+  console.log(`\n🔍 ===== 附件诊断（chat.js 中）=====`);
+  console.log(`pendingAttachments 长度: ${pendingAttachments.length}`);
+  if (pendingAttachments.length > 0) {
+    console.log(`附件详情:`);
+    pendingAttachments.forEach((att, idx) => {
+      console.log(`  [${idx}] 类型: ${att.type}, 名称: ${att.name}, Base64长度: ${att.base64 ? att.base64.length : 'null'}`);
+    });
+  }
+
   // 如果有图片或文件，添加到消息中
   if (pendingAttachments.length > 0) {
     const imageAttachments = pendingAttachments.filter((a) => a.type === "image").slice(0, 5);
     const docAttachments = pendingAttachments.filter((a) => a.type === "document");
+    
+    console.log(`📸 图片附件数: ${imageAttachments.length}`);
+    console.log(`📄 文档附件数: ${docAttachments.length}`);
     
     // 打印附件信息
     if (imageAttachments.length > 0) {
@@ -1220,6 +1233,10 @@ async function sendMessage(isRegenerate = false) {
     
     if (docAttachments.length > 0) {
       console.log(`📄 发送 ${docAttachments.length} 个文档`);
+      docAttachments.forEach((doc, idx) => {
+        const sizeKB = doc.base64 ? (doc.base64.length / 1024).toFixed(2) : 0;
+        console.log(`   文档 ${idx + 1}: ${doc.name} (${sizeKB} KB)`);
+      });
     }
     
     // 只传递附件元数据，Base64数据直接在主进程中处理
@@ -1235,10 +1252,24 @@ async function sendMessage(isRegenerate = false) {
         base64: a.base64,
       })),
     ];
+    
+    console.log(`✅ 构建的 apiUserMessage.attachments 长度: ${apiUserMessage.attachments.length}`);
+  } else {
+    console.log(`⚠️ pendingAttachments 为空，不构建附件`);
   }
 
   // 更新 apiMessages
   apiMessages.push(apiUserMessage);
+
+  // 🎯 关键诊断：在发送前检查消息中的附件
+  console.log(`\n🔧 ===== 消息发送前最终检查 =====`);
+  console.log(`apiUserMessage.attachments: ${apiUserMessage.attachments ? apiUserMessage.attachments.length : 'undefined'}`);
+  console.log(`apiUserMessage.content 长度: ${apiUserMessage.content.length}`);
+  if (apiUserMessage.attachments && apiUserMessage.attachments.length > 0) {
+    console.log(`✅ 消息中包含 ${apiUserMessage.attachments.length} 个附件，准备发送`);
+  } else {
+    console.log(`⚠️ 消息中没有附件`);
+  }
 
   // 清空预览和附件列表
   clearAllAttachments();
@@ -1905,33 +1936,51 @@ async function processDocumentFile(file) {
     const base64File = await readFileAsBase64(file);
     console.log(`处理文档: ${file.name}, 大小: ${file.size} 字节`);
 
-    // 🎯 三层防护：确保 base64 是纯字符串，无任何对象引用
+    // 🎯 四层防护：确保 base64 是纯字符串，无任何对象或 DOM 元素引用
     let cleanBase64 = base64File;
     
-    // 第一层：类型检查
+    // 第一层：类型检查 - 确保不是 DOM 对象
     if (typeof cleanBase64 !== 'string') {
-      console.warn(`⚠️ base64File 不是字符串，类型是: ${typeof cleanBase64}`);
-      cleanBase64 = String(cleanBase64 || '');
+      console.error(`❌ 严重错误：base64File 不是字符串，类型是: ${typeof cleanBase64}`);
+      throw new Error(`文件处理失败：返回的不是字符串类型`);
     }
     
-    // 第二层：验证 base64 格式
+    // 检查是否包含 DOM 元素序列化
+    if (cleanBase64.includes('[object ')) {
+      console.error(`❌ 严重错误：base64 包含序列化的对象`);
+      throw new Error(`文件包含无效数据`);
+    }
+    
+    // 第二层：移除前缀（如果有的话）
+    if (cleanBase64.startsWith('data:')) {
+      // 格式可能是: data:application/octet-stream;base64,{base64}
+      const commaIdx = cleanBase64.indexOf(',');
+      if (commaIdx > 0) {
+        cleanBase64 = cleanBase64.substring(commaIdx + 1);
+        console.log(`✅ 移除 data: 前缀，纯 Base64 长度: ${cleanBase64.length}`);
+      }
+    }
+    
+    // 第三层：验证 base64 格式
     if (!cleanBase64 || cleanBase64.length === 0) {
       throw new Error("❌ 文件 Base64 为空");
     }
     
-    // 第三层：强制转换和裁剪（防止超大文件）
-    cleanBase64 = String(cleanBase64).substring(0, 2 * 1024 * 1024);  // 最大 2M Base64
+    // 第四层：强制转换和裁剪（防止超大文件）
+    cleanBase64 = String(cleanBase64).trim(); // 移除空格
+    cleanBase64 = cleanBase64.substring(0, 2 * 1024 * 1024);  // 最大 2M Base64
     
-    // 验证 Base64 格式
-    const base64Test = cleanBase64.substring(0, 100);  // 测试前 100 个字符
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(base64Test)) {
-      console.warn(`⚠️ Base64 格式异常: ${base64Test.substring(0, 50)}...`);
+    // 最终验证 Base64 格式（只检查前 100 字符）
+    const base64Test = cleanBase64.substring(0, 100).trim();
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64Test)) {
+      console.error(`❌ 错误：Base64 格式异常: ${base64Test.substring(0, 50)}`);
+      throw new Error("文件 Base64 格式无效");
     }
 
     const attachment = {
-      type: "file",
+      type: "document",
       name: String(file.name || 'document'),
-      base64: cleanBase64,  // 纯字符串，已验证
+      base64: cleanBase64,  // 纯 Base64 字符串，已验证
       size: file.size,
     };
 
