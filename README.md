@@ -1,11 +1,11 @@
-# 🐕 Yuns桌面助手
+# 🐕 AI 运营桌面助手
 
 <p align="center">
-  <img src="assets/shiba.jpg" alt="Yuns桌面助手" width="150"/>
+  <img src="assets/aiLogo.png" alt="AI运营桌面助手" width="150"/>
 </p>
 
 <p align="center">
-  <b>智能桌面宠物 - 多模型AI对话助手 + MCP工具调用</b>
+  <b>智能桌面 - 多模型AI对话助手 + MCP工具调用</b>
 </p>
 
 <p align="center">
@@ -19,9 +19,10 @@
 
 ## ✨ 功能特性
 
-### 🤖 多模型AI对话（支持 10+ 提供商）
+### 🤖 多模型 AI 对话（支持 10+ 提供商）
 
 **国际服务**
+
 - **DeepSeek** - DeepSeek-V3 Chat、DeepSeek-R1 推理模型
 - **Google Gemini** - Gemini 3 Pro/Flash、Gemini 2.5 系列（最新）
 - **OpenAI** - GPT-4o、o1/o3 推理系列
@@ -29,40 +30,47 @@
 - **Groq** - Llama 3.3 70B（免费高速推理）
 
 **国内服务**
+
 - **智谱 GLM** - GLM-4 Plus、GLM-4V 视觉模型
 - **月之暗面 Kimi** - Moonshot v1 系列（128K 超长上下文）
 - **零一万物 Yi** - Yi Lightning、Yi Large
 - **硅基流动** - Qwen2.5、DeepSeek-V3 托管版
 
 **其他**
+
 - **自定义 API** - 支持任何 OpenAI 兼容接口，可手动输入模型 ID
 
 ### 👁️ 视觉分析
-- 一键截屏并发送给AI分析
+
+- 一键截屏并发送给 AI 分析
 - 支持多模态视觉理解
 - 自动隐藏窗口后截屏，确保截图干净
 
 ### 🛠️ MCP 工具调用
+
 - 支持 Model Context Protocol (MCP) 标准
 - 内置文件系统、终端命令、网络请求等预设
 - AI 可自主调用工具完成复杂任务
 - 支持自定义 MCP 服务器配置
 
 ### 🔄 Gemini API 中转站
+
 - 内置 Gemini API 代理服务器
 - 支持多 Key 轮询负载均衡
 - 自动从 API 配置同步 Gemini Keys
 - OpenAI 兼容格式，方便在其他应用中使用
 
 ### 🌐 网络代理配置
+
 - 支持 HTTP/HTTPS 代理
 - 动态切换，无需重启应用
 - 适用于所有 API 请求
 
 ### 🎨 界面特性
-- 🐕 可爱的桌面宠物形象
+
+- 🐕 可爱的桌面形象
 - 🌓 支持明暗主题切换
-- 💬 流式输出，实时显示AI回复
+- 💬 流式输出，实时显示 AI 回复
 - 📝 友好的提示消息系统
 - 📄 对话导出为 Markdown 文件
 - 🖼️ 响应式设计，窗口大小自适应
@@ -71,15 +79,16 @@
 
 ## 🖼️ 界面预览
 
-| 桌面宠物 | 对话界面 | 设置界面 |
-|:---:|:---:|:---:|
-| 可爱柴犬桌宠 | 多模型智能对话 | 丰富配置选项 |
+|     桌面 AI      |    对话界面    |   设置界面   |
+| :--------------: | :------------: | :----------: |
+| 可爱自制 AI 形象 | 多模型智能对话 | 丰富配置选项 |
 
 ---
 
 ## 🚀 快速开始
 
 ### 环境要求
+
 - Node.js 18+
 - npm 或 yarn
 
@@ -87,8 +96,8 @@
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/JianguSheng/yuns-desktop-pet.git
-cd yuns-desktop-pet
+git clone https://github.com/JianguSheng/AI运营-desktop-pet.git
+cd AI运营-desktop-pet
 
 # 2. 安装依赖
 npm install
@@ -120,7 +129,7 @@ npm run build:portable
 
 首次使用需要配置 AI 模型的 API：
 
-1. 双击桌面宠物打开对话窗口
+1. 双击桌面 LOGO 打开对话窗口
 2. 点击右上角 **⚙️ 设置**
 3. 在 **API 配置** 标签页添加或编辑配置
 4. 填写 API 地址和密钥
@@ -128,18 +137,18 @@ npm run build:portable
 
 #### 支持的 API 提供商
 
-| 提供商 | 默认 API 地址 | 推荐模型 |
-|-------|-------------|---------|
-| DeepSeek | `https://api.deepseek.com/v1/chat/completions` | deepseek-chat, deepseek-reasoner |
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta/models` | gemini-3-pro-preview, gemini-2.5-flash |
-| OpenAI | `https://api.openai.com/v1/chat/completions` | gpt-4o, o1, o3-mini |
-| Anthropic Claude | `https://api.anthropic.com/v1/messages` | claude-sonnet-4, claude-3-5-sonnet |
-| Groq (免费) | `https://api.groq.com/openai/v1/chat/completions` | llama-3.3-70b-versatile |
-| 智谱 GLM | `https://open.bigmodel.cn/api/paas/v4/chat/completions` | glm-4-plus, glm-4v-plus |
-| 月之暗面 Kimi | `https://api.moonshot.cn/v1/chat/completions` | moonshot-v1-128k |
-| 零一万物 Yi | `https://api.lingyiwanwu.com/v1/chat/completions` | yi-lightning, yi-large |
-| 硅基流动 | `https://api.siliconflow.cn/v1/chat/completions` | Qwen/Qwen2.5-72B-Instruct |
-| 自定义 API | 自行配置 | 支持手动输入任意模型 ID |
+| 提供商           | 默认 API 地址                                             | 推荐模型                               |
+| ---------------- | --------------------------------------------------------- | -------------------------------------- |
+| DeepSeek         | `https://api.deepseek.com/v1/chat/completions`            | deepseek-chat, deepseek-reasoner       |
+| Google Gemini    | `https://generativelanguage.googleapis.com/v1beta/models` | gemini-3-pro-preview, gemini-2.5-flash |
+| OpenAI           | `https://api.openai.com/v1/chat/completions`              | gpt-4o, o1, o3-mini                    |
+| Anthropic Claude | `https://api.anthropic.com/v1/messages`                   | claude-sonnet-4, claude-3-5-sonnet     |
+| Groq (免费)      | `https://api.groq.com/openai/v1/chat/completions`         | llama-3.3-70b-versatile                |
+| 智谱 GLM         | `https://open.bigmodel.cn/api/paas/v4/chat/completions`   | glm-4-plus, glm-4v-plus                |
+| 月之暗面 Kimi    | `https://api.moonshot.cn/v1/chat/completions`             | moonshot-v1-128k                       |
+| 零一万物 Yi      | `https://api.lingyiwanwu.com/v1/chat/completions`         | yi-lightning, yi-large                 |
+| 硅基流动         | `https://api.siliconflow.cn/v1/chat/completions`          | Qwen/Qwen2.5-72B-Instruct              |
+| 自定义 API       | 自行配置                                                  | 支持手动输入任意模型 ID                |
 
 ### 网络代理配置
 
@@ -214,7 +223,7 @@ project/
 │   ├── settings.html/js/css # 设置窗口
 │   └── friendly-messages.js # 友好提示
 ├── assets/              # 资源文件
-│   ├── shiba.jpg        # 桌宠图片
+│   ├── aiLogo.png        # 桌宠图片
 │   └── icon.png         # 应用图标
 └── dist/                # 构建输出
 ```
@@ -226,6 +235,7 @@ project/
 ### 对话保存
 
 对话可以导出为 Markdown 文件：
+
 - 点击对话界面的 **💾 保存** 按钮
 - 默认保存路径可在 `config.js` 中配置
 
@@ -233,9 +243,10 @@ project/
 
 在 **设置** → **通用设置** 中可开启窗口置顶功能。
 
-### 宠物大小调节
+### LOGO 大小调节
 
-在 **设置** → **外观设置** 中可调节宠物大小：
+在 **设置** → **外观设置** 中可调节 LOGO 大小：
+
 - 小：180x180
 - 中：230x230（默认）
 - 大：280x280
@@ -271,21 +282,22 @@ npm run menu:custom
 
 ### 依赖说明
 
-| 依赖 | 用途 |
-|-----|-----|
-| electron | 桌面应用框架 |
-| axios | HTTP 请求 |
-| electron-store | 数据持久化 |
+| 依赖                      | 用途         |
+| ------------------------- | ------------ |
+| electron                  | 桌面应用框架 |
+| axios                     | HTTP 请求    |
+| electron-store            | 数据持久化   |
 | @modelcontextprotocol/sdk | MCP 协议支持 |
-| express | 中转站服务器 |
-| electron-builder | 应用打包 |
-| https-proxy-agent | 网络代理支持 |
+| express                   | 中转站服务器 |
+| electron-builder          | 应用打包     |
+| https-proxy-agent         | 网络代理支持 |
 
 ---
 
 ## 📋 更新日志
 
 ### v2.2.0 (2025-12)
+
 - ✨ 新增 6 个 AI 提供商：Claude、智谱、月之暗面、零一万物、硅基流动、Groq
 - ✨ 更新 Gemini 3 系列模型支持
 - ✨ 新增网络代理配置功能（动态切换，无需重启）
@@ -294,12 +306,14 @@ npm run menu:custom
 - 💄 优化设置页面 UI
 
 ### v2.1.0 (2024-12)
+
 - ✨ 新增 MCP 工具调用功能
 - ✨ 新增 Gemini API 中转站
 - 🐛 修复多项已知问题
 - 💄 优化用户界面
 
 ### v2.0.0
+
 - ✨ 多卡片配置系统
 - ✨ 多模型支持
 - ✨ 视觉分析功能
@@ -316,9 +330,9 @@ npm run menu:custom
 ## 📞 联系方式
 
 - **作者**: 匀升
-- **邮箱**: qiyunsheng919@gmail.com
+- **邮箱**: qiAI 运营heng919@gmail.com
 - **GitHub**: [JianguSheng](https://github.com/JianguSheng)
-- **项目地址**: [yuns-desktop-pet](https://github.com/JianguSheng/yuns-desktop-pet)
+- **项目地址**: [AI 运营-desktop-pet](https://github.com/JianguSheng/AI运营-desktop-pet)
 
 ---
 

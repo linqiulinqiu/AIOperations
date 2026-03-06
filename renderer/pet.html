@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>桌面宠物</title>
+  <title>桌面图标</title>
   <style>
     * {
       margin: 0;
@@ -265,7 +265,7 @@
     <!-- 宠物主体 -->
     <div id="pet-image" title="双击打开对话">
       <span id="pet-emoji">🤖</span>
-      <img id="custom-pet-image" alt="宠物">
+      <img id="custom-pet-image" alt="LOGO">
       <!-- 双击检测层 -->
       <div id="dblclick-layer"></div>
     </div>
@@ -292,7 +292,7 @@
         petImage.classList.add('has-custom-image');
       } else {
         // 默认使用柴犬图片
-        customImage.src = '../assets/shiba.jpg';
+        customImage.src = '../assets/aiLogo.png';
         petImage.classList.add('has-custom-image');
       }
     }
@@ -364,6 +364,10 @@
     });
 
     // 拖拽图片功能 - 禁止默认拖拽，只允许文件拖拽
+    // 防护：某些环境或第三方代码可能直接引用未声明的 `dragEvent`，注入占位避免 ReferenceError
+    if (typeof dragEvent === 'undefined') {
+      try { window.dragEvent = null; } catch (e) { /* ignore */ }
+    }
     document.addEventListener('dragstart', (e) => {
       // 阻止页面拖拽
       e.preventDefault();
@@ -404,7 +408,7 @@
           customImage.src = imagePath;
           petImage.classList.add('has-custom-image');
           
-          console.log('宠物图片已更新:', imagePath);
+          console.log('LOGO图片已更新:', imagePath);
         } else {
           alert('请拖拽图片文件（PNG、JPG、GIF等）');
         }
@@ -418,10 +422,10 @@
         petImage.classList.add('has-custom-image');
       } else {
         // 重置为默认柴犬
-        customImage.src = '../assets/shiba.jpg';
+        customImage.src = '../assets/aiLogo.png';
         petImage.classList.add('has-custom-image');
       }
-      console.log('收到图片更新:', imagePath || '默认柴犬');
+      console.log('收到图片更新:', imagePath || '默认LOGO');
     });
     
     // 监听宠物大小更新（来自设置页面）

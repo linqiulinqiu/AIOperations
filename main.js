@@ -1,25 +1,33 @@
-const { app, BrowserWindow, ipcMain, desktopCapturer, Menu, screen, dialog } = require('electron');
-const path = require('path');
-const fs = require('fs');
-const config = require('./config');
-const store = require('./store');
-const apiService = require('./api-service');
-const mcpClient = require('./mcp-client');
-const proxyServer = require('./proxy-server');
+const {
+  app,
+  BrowserWindow,
+  ipcMain,
+  desktopCapturer,
+  Menu,
+  screen,
+  dialog,
+} = require("electron");
+const path = require("path");
+const fs = require("fs");
+const config = require("./config");
+const store = require("./store");
+const apiService = require("./api-service");
+const mcpClient = require("./mcp-client");
+const proxyServer = require("./proxy-server");
 
 // 加载用户配置的网络代理
 const networkProxy = store.getNetworkProxy();
 if (networkProxy && networkProxy.enabled) {
   const proxyUrl = `http://${networkProxy.host}:${networkProxy.port}`;
-  app.commandLine.appendSwitch('proxy-server', proxyUrl);
+  app.commandLine.appendSwitch("proxy-server", proxyUrl);
   console.log(`🌐 已加载用户代理配置: ${proxyUrl}`);
 } else {
-  console.log('🌐 未配置代理，使用直连模式');
+  console.log("🌐 未配置代理，使用直连模式");
 }
 
 // 启用 Web Speech API 所需的实验性功能
-app.commandLine.appendSwitch('enable-speech-dispatcher');
-app.commandLine.appendSwitch('enable-experimental-web-platform-features');
+app.commandLine.appendSwitch("enable-speech-dispatcher");
+app.commandLine.appendSwitch("enable-experimental-web-platform-features");
 
 let petWindow = null;
 let chatWindow = null;
@@ -36,9 +44,9 @@ function formatUptime(seconds) {
 
 // 获取应用图标路径（支持多种格式回退）
 function getAppIcon() {
-  const iconFormats = ['icon.png', 'icon.ico', 'icon.svg'];
+  const iconFormats = ["icon.png", "icon.ico", "icon.svg"];
   for (const format of iconFormats) {
-    const iconPath = path.join(__dirname, 'assets', format);
+    const iconPath = path.join(__dirname, "assets", format);
     if (fs.existsSync(iconPath)) {
       return iconPath;
     }
@@ -50,16 +58,16 @@ function getAppIcon() {
 const petSizeConfig = {
   small: { width: 180, height: 180 },
   medium: { width: 230, height: 230 },
-  large: { width: 280, height: 280 }
+  large: { width: 280, height: 280 },
 };
 
 // 创建透明悬浮宠物窗口
 function createPetWindow() {
-  const alwaysOnTop = store.get('alwaysOnTop', false);
-  const petSize = store.get('petSize', 'medium');
+  const alwaysOnTop = store.get("alwaysOnTop", false);
+  const petSize = store.get("petSize", "medium");
   const sizeConfig = petSizeConfig[petSize] || petSizeConfig.medium;
   const appIcon = getAppIcon();
-  
+
   const options = {
     width: sizeConfig.width,
     height: sizeConfig.height,
@@ -71,14 +79,14 @@ function createPetWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
-    }
+      preload: path.join(__dirname, "preload.js"),
+    },
   };
-  
+
   if (appIcon) {
     options.icon = appIcon;
   }
-  
+
   petWindow = new BrowserWindow(options);
 
   // 定位到屏幕右下角
@@ -87,13 +95,13 @@ function createPetWindow() {
   const y = height - sizeConfig.height - 20; // 距离底部20px
   petWindow.setPosition(x, y);
 
-  petWindow.loadFile('renderer/pet.html');
-  
-  if (process.argv.includes('--dev')) {
-    petWindow.webContents.openDevTools({ mode: 'detach' });
+  petWindow.loadFile("renderer/pet.html");
+
+  if (process.argv.includes("--dev")) {
+    petWindow.webContents.openDevTools({ mode: "detach" });
   }
 
-  petWindow.on('closed', () => {
+  petWindow.on("closed", () => {
     petWindow = null;
     if (chatWindow) chatWindow.close();
     if (settingsWindow) settingsWindow.close();
@@ -116,7 +124,7 @@ function createChatWindow() {
   }
 
   const appIcon = getAppIcon();
-  
+
   const options = {
     width: config.window.chatWidth,
     height: config.window.chatHeight,
@@ -124,28 +132,28 @@ function createChatWindow() {
     frame: true,
     alwaysOnTop: false,
     resizable: true,
-    title: 'Yuns桌面助手 - 智能对话',
+    title: "AI运营桌面助手 - 智能对话",
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js'),
-      experimentalFeatures: true  // 启用实验性功能，支持 Web Speech API
-    }
+      preload: path.join(__dirname, "preload.js"),
+      experimentalFeatures: true, // 启用实验性功能，支持 Web Speech API
+    },
   };
-  
+
   if (appIcon) {
     options.icon = appIcon;
   }
-  
+
   chatWindow = new BrowserWindow(options);
 
-  chatWindow.loadFile('renderer/chat.html');
+  chatWindow.loadFile("renderer/chat.html");
 
-  if (process.argv.includes('--dev')) {
-    chatWindow.webContents.openDevTools({ mode: 'detach' });
+  if (process.argv.includes("--dev")) {
+    chatWindow.webContents.openDevTools({ mode: "detach" });
   }
 
-  chatWindow.on('closed', () => {
+  chatWindow.on("closed", () => {
     chatWindow = null;
   });
 }
@@ -166,7 +174,7 @@ function createSettingsWindow() {
   }
 
   const appIcon = getAppIcon();
-  
+
   const options = {
     width: config.window.settingsWidth,
     height: config.window.settingsHeight,
@@ -174,23 +182,23 @@ function createSettingsWindow() {
     frame: true,
     alwaysOnTop: false,
     resizable: true,
-    title: 'Yuns桌面助手 - 设置',
+    title: "AI运营桌面助手 - 设置",
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js')
-    }
+      preload: path.join(__dirname, "preload.js"),
+    },
   };
-  
+
   if (appIcon) {
     options.icon = appIcon;
   }
-  
+
   settingsWindow = new BrowserWindow(options);
 
-  settingsWindow.loadFile('renderer/settings.html');
+  settingsWindow.loadFile("renderer/settings.html");
 
-  settingsWindow.on('closed', () => {
+  settingsWindow.on("closed", () => {
     settingsWindow = null;
   });
 }
@@ -203,35 +211,38 @@ async function saveConversationAsMarkdown(conversation) {
       fs.mkdirSync(savePath, { recursive: true });
     }
 
-    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+    const timestamp = new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-")
+      .slice(0, -5);
     const filename = `AI对话_${timestamp}.md`;
     const fullPath = path.join(savePath, filename);
 
-    let markdownContent = '# AI对话记录\n\n';
-    markdownContent += `> 创建时间：${new Date().toLocaleString('zh-CN')}\n\n`;
-    markdownContent += '---\n\n';
+    let markdownContent = "# AI对话记录\n\n";
+    markdownContent += `> 创建时间：${new Date().toLocaleString("zh-CN")}\n\n`;
+    markdownContent += "---\n\n";
 
     conversation.forEach((item, index) => {
       markdownContent += `## Question ${index + 1}\n\n`;
       markdownContent += `${item.question}\n\n`;
       markdownContent += `## Answer ${index + 1}\n\n`;
-      markdownContent += `模型：${item.model || 'Unknown'}\n\n`;
+      markdownContent += `模型：${item.model || "Unknown"}\n\n`;
       markdownContent += `${item.answer}\n\n`;
-      markdownContent += '---\n\n';
+      markdownContent += "---\n\n";
     });
 
-    fs.writeFileSync(fullPath, markdownContent, 'utf-8');
+    fs.writeFileSync(fullPath, markdownContent, "utf-8");
 
     return {
       success: true,
       path: fullPath,
-      filename: filename
+      filename: filename,
     };
   } catch (error) {
-    console.error('保存Markdown失败:', error);
+    console.error("保存Markdown失败:", error);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -242,7 +253,7 @@ async function captureScreen() {
     // 记录窗口状态
     const chatWasVisible = chatWindow && chatWindow.isVisible();
     const settingsWasVisible = settingsWindow && settingsWindow.isVisible();
-    
+
     // 隐藏对话窗口和设置窗口
     if (chatWindow && chatWasVisible) {
       chatWindow.hide();
@@ -250,35 +261,35 @@ async function captureScreen() {
     if (settingsWindow && settingsWasVisible) {
       settingsWindow.hide();
     }
-    
+
     // 等待窗口完全隐藏（200ms延迟确保视觉效果）
-    await new Promise(resolve => setTimeout(resolve, 200));
-    
+    await new Promise((resolve) => setTimeout(resolve, 200));
+
     // 截取屏幕
     const sources = await desktopCapturer.getSources({
-      types: ['screen'],
-      thumbnailSize: { width: 1920, height: 1080 }
+      types: ["screen"],
+      thumbnailSize: { width: 1920, height: 1080 },
     });
 
     let result;
     if (sources.length > 0) {
       const screenshot = sources[0].thumbnail.toPNG();
-      const base64 = screenshot.toString('base64');
-      
+      const base64 = screenshot.toString("base64");
+
       result = {
         success: true,
-        data: base64
+        data: base64,
       };
     } else {
       result = {
         success: false,
-        error: '无法获取屏幕'
+        error: "无法获取屏幕",
       };
     }
-    
+
     // 恢复窗口显示（再等待100ms，让截图操作完全完成）
-    await new Promise(resolve => setTimeout(resolve, 100));
-    
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
     if (chatWindow && chatWasVisible) {
       chatWindow.show();
       chatWindow.focus();
@@ -287,11 +298,11 @@ async function captureScreen() {
       settingsWindow.show();
       settingsWindow.focus();
     }
-    
+
     return result;
   } catch (error) {
-    console.error('截屏失败:', error);
-    
+    console.error("截屏失败:", error);
+
     // 发生错误时也要恢复窗口显示
     if (chatWindow && !chatWindow.isVisible()) {
       chatWindow.show();
@@ -299,94 +310,168 @@ async function captureScreen() {
     if (settingsWindow && !settingsWindow.isVisible()) {
       settingsWindow.show();
     }
-    
+
     return {
       success: false,
-      error: error.message
+      error: error.message,
+    };
+  }
+}
+// 分析图片
+async function analyzeImage(base64Image) {
+  try {
+    const activeConfig = await store.getActiveConfig();
+    if (!activeConfig) {
+      return {
+        success: false,
+        error: "未选择配置",
+      };
+    }
+
+    // 准备消息
+    const messages = [
+      {
+        role: "user",
+        content: [
+          {
+            type: "text",
+            text: "请分析这张图片，描述其中的内容。如果图片中有文字，请提取并解释。",
+          },
+          {
+            type: "image_url",
+            image_url: {
+              url: `data:image/png;base64,${base64Image}`,
+            },
+          },
+        ],
+      },
+    ];
+
+    // 调用API
+    const result = await callChatAPI(messages, activeConfig);
+
+    return {
+      success: true,
+      content: result.content,
+      model: result.model,
+    };
+  } catch (error) {
+    console.error("分析图片失败:", error);
+    return {
+      success: false,
+      error: error.message,
     };
   }
 }
 
 // IPC通信处理
-ipcMain.on('open-chat', () => {
+ipcMain.on("open-chat", () => {
   createChatWindow();
 });
 
-ipcMain.on('open-settings', () => {
+ipcMain.on("open-settings", () => {
   createSettingsWindow();
 });
 
-ipcMain.on('quit-app', () => {
+ipcMain.on("quit-app", () => {
   app.quit();
 });
 
-ipcMain.handle('send-message', async (event, { messages }) => {
-  return await apiService.sendMessage(messages);
+ipcMain.handle("send-message", async (event, { messages }) => {
+  try {
+    // 在发送给 API 服务之前清理消息，确保所有 base64 数据都是纯字符串
+    const cleanedMessages = messages.map((msg) => {
+      const cleaned = { ...msg };
+
+      // 如果有附件，确保 base64 是字符串且不包含其他不可序列化的数据
+      if (cleaned.attachments && Array.isArray(cleaned.attachments)) {
+        cleaned.attachments = cleaned.attachments.map((att) => ({
+          type: att.type,
+          name: att.name,
+          base64: typeof att.base64 === "string" ? att.base64 : "",
+        }));
+      }
+
+      return cleaned;
+    });
+
+    return await apiService.sendMessage(cleanedMessages);
+  } catch (error) {
+    console.error("❌ 消息处理错误:", error);
+    return {
+      success: false,
+      error: `消息处理失败: ${error.message}`,
+    };
+  }
 });
 
-ipcMain.handle('save-conversation', async (event, { conversation }) => {
+ipcMain.handle("save-conversation", async (event, { conversation }) => {
   return await saveConversationAsMarkdown(conversation);
 });
 
-ipcMain.handle('capture-screen', async () => {
+ipcMain.handle("capture-screen", async () => {
   return await captureScreen();
 });
 
-ipcMain.handle('analyze-screenshot', async (event, { base64Image }) => {
+ipcMain.handle("analyze-screenshot", async (event, { base64Image }) => {
+  return await apiService.analyzeScreenshot(base64Image);
+});
+ipcMain.handle("analyze-image", async (event, base64Image) => {
+  // return await analyzeImage(base64Image);
   return await apiService.analyzeScreenshot(base64Image);
 });
 
 // 测试 API 配置
-ipcMain.handle('test-api-config', async (event, { apiConfig }) => {
+ipcMain.handle("test-api-config", async (event, { apiConfig }) => {
   return await apiService.testConnection(apiConfig);
 });
 
 // 配置管理
-ipcMain.handle('get-config', () => {
+ipcMain.handle("get-config", () => {
   return config;
 });
 
-ipcMain.handle('get-api-configs', () => {
-  return store.get('apiConfigs', []);
+ipcMain.handle("get-api-configs", () => {
+  return store.get("apiConfigs", []);
 });
 
-ipcMain.handle('get-active-config', () => {
+ipcMain.handle("get-active-config", () => {
   return store.getActiveConfig();
 });
 
-ipcMain.handle('add-api-config', (event, { config: newConfig }) => {
+ipcMain.handle("add-api-config", (event, { config: newConfig }) => {
   return store.addConfig(newConfig);
 });
 
-ipcMain.handle('update-api-config', (event, { id, updates }) => {
+ipcMain.handle("update-api-config", (event, { id, updates }) => {
   return store.updateConfig(id, updates);
 });
 
-ipcMain.handle('delete-api-config', (event, { id }) => {
+ipcMain.handle("delete-api-config", (event, { id }) => {
   store.deleteConfig(id);
   return { success: true };
 });
 
-ipcMain.handle('set-active-config', (event, { id }) => {
+ipcMain.handle("set-active-config", (event, { id }) => {
   return store.setActiveConfig(id);
 });
 
 // Store 相关
-ipcMain.handle('store-get', (event, key) => {
+ipcMain.handle("store-get", (event, key) => {
   return store.get(key);
 });
 
-ipcMain.handle('store-set', (event, key, value) => {
+ipcMain.handle("store-set", (event, key, value) => {
   store.set(key, value);
-  
-  if (key === 'alwaysOnTop' && petWindow) {
+
+  if (key === "alwaysOnTop" && petWindow) {
     petWindow.setAlwaysOnTop(value);
   }
-  
+
   return true;
 });
 
-ipcMain.handle('store-delete', (event, key) => {
+ipcMain.handle("store-delete", (event, key) => {
   store.delete(key);
   return true;
 });
@@ -394,12 +479,12 @@ ipcMain.handle('store-delete', (event, key) => {
 // ========== 主题相关 IPC 处理 ==========
 
 // 广播主题变化到所有窗口
-ipcMain.on('theme-changed', (event, isDarkMode) => {
+ipcMain.on("theme-changed", (event, isDarkMode) => {
   // 广播到所有窗口
   const windows = [petWindow, chatWindow, settingsWindow];
-  windows.forEach(win => {
+  windows.forEach((win) => {
     if (win && !win.isDestroyed() && win.webContents !== event.sender) {
-      win.webContents.send('theme-changed', isDarkMode);
+      win.webContents.send("theme-changed", isDarkMode);
     }
   });
 });
@@ -410,47 +495,47 @@ ipcMain.on('theme-changed', (event, isDarkMode) => {
 const petImageSizes = { small: 150, medium: 200, large: 250 };
 
 // 更新宠物图片
-ipcMain.on('update-pet-image', (event, imagePath) => {
+ipcMain.on("update-pet-image", (event, imagePath) => {
   if (petWindow && !petWindow.isDestroyed()) {
-    petWindow.webContents.send('pet-image-updated', imagePath);
+    petWindow.webContents.send("pet-image-updated", imagePath);
   }
 });
 
 // 更新宠物大小
-ipcMain.on('update-pet-size', (event, size) => {
+ipcMain.on("update-pet-size", (event, size) => {
   if (petWindow && !petWindow.isDestroyed()) {
     const windowSize = petSizeConfig[size] || petSizeConfig.medium;
     const imageSize = petImageSizes[size] || petImageSizes.medium;
     petWindow.setSize(windowSize.width, windowSize.height);
-    petWindow.webContents.send('pet-size-updated', imageSize);
+    petWindow.webContents.send("pet-size-updated", imageSize);
   }
 });
 
 // ========== 对话界面设置 IPC 处理 ==========
 
 // 更新聊天主题色
-ipcMain.on('update-chat-theme', (event, theme) => {
+ipcMain.on("update-chat-theme", (event, theme) => {
   if (chatWindow && !chatWindow.isDestroyed()) {
-    chatWindow.webContents.send('chat-theme-updated', theme);
+    chatWindow.webContents.send("chat-theme-updated", theme);
   }
 });
 
 // 更新聊天字体大小
-ipcMain.on('update-chat-font-size', (event, fontSize) => {
+ipcMain.on("update-chat-font-size", (event, fontSize) => {
   if (chatWindow && !chatWindow.isDestroyed()) {
-    chatWindow.webContents.send('chat-font-size-updated', fontSize);
+    chatWindow.webContents.send("chat-font-size-updated", fontSize);
   }
 });
 
 // ========== 文件/目录选择 IPC 处理 ==========
 
 // 选择目录
-ipcMain.handle('select-directory', async () => {
+ipcMain.handle("select-directory", async () => {
   const result = await dialog.showOpenDialog({
-    properties: ['openDirectory'],
-    title: '选择 Markdown 保存路径'
+    properties: ["openDirectory"],
+    title: "选择 Markdown 保存路径",
   });
-  
+
   if (!result.canceled && result.filePaths.length > 0) {
     return { success: true, path: result.filePaths[0] };
   }
@@ -460,58 +545,58 @@ ipcMain.handle('select-directory', async () => {
 // ========== MCP 相关 IPC 处理 ==========
 
 // 获取 MCP 服务器列表
-ipcMain.handle('get-mcp-servers', () => {
+ipcMain.handle("get-mcp-servers", () => {
   return store.getMcpServers();
 });
 
 // 添加 MCP 服务器
-ipcMain.handle('add-mcp-server', (event, { serverConfig }) => {
+ipcMain.handle("add-mcp-server", (event, { serverConfig }) => {
   return store.addMcpServer(serverConfig);
 });
 
 // 更新 MCP 服务器
-ipcMain.handle('update-mcp-server', (event, { id, updates }) => {
+ipcMain.handle("update-mcp-server", (event, { id, updates }) => {
   return store.updateMcpServer(id, updates);
 });
 
 // 删除 MCP 服务器
-ipcMain.handle('delete-mcp-server', (event, { id }) => {
+ipcMain.handle("delete-mcp-server", (event, { id }) => {
   store.deleteMcpServer(id);
   return { success: true };
 });
 
 // 连接 MCP 服务器
-ipcMain.handle('connect-mcp-server', async (event, { serverConfig }) => {
+ipcMain.handle("connect-mcp-server", async (event, { serverConfig }) => {
   return await mcpClient.connectServer(serverConfig);
 });
 
 // 断开 MCP 服务器
-ipcMain.handle('disconnect-mcp-server', async (event, { serverId }) => {
+ipcMain.handle("disconnect-mcp-server", async (event, { serverId }) => {
   return await mcpClient.disconnectServer(serverId);
 });
 
 // 获取已连接的 MCP 服务器
-ipcMain.handle('get-connected-mcp-servers', () => {
+ipcMain.handle("get-connected-mcp-servers", () => {
   return mcpClient.getConnectedServers();
 });
 
 // 获取所有可用的工具
-ipcMain.handle('get-mcp-tools', () => {
+ipcMain.handle("get-mcp-tools", () => {
   return mcpClient.allTools;
 });
 
 // 切换 MCP 功能
-ipcMain.handle('toggle-mcp', (event, { enabled }) => {
-  store.set('mcpEnabled', enabled);
+ipcMain.handle("toggle-mcp", (event, { enabled }) => {
+  store.set("mcpEnabled", enabled);
   return { success: true };
 });
 
 // 发送消息（带工具调用支持）
-ipcMain.handle('send-message-with-tools', async (event, { messages }) => {
+ipcMain.handle("send-message-with-tools", async (event, { messages }) => {
   return await apiService.sendMessageWithTools(messages, (toolCall) => {
     // 将工具调用进度发送到渲染进程
     if (chatWindow && !chatWindow.isDestroyed()) {
-      chatWindow.webContents.send('tool-call-update', toolCall);
+      chatWindow.webContents.send("tool-call-update", toolCall);
     }
   });
 });
@@ -519,36 +604,43 @@ ipcMain.handle('send-message-with-tools', async (event, { messages }) => {
 // ========== Gemini API 中转站相关 IPC 处理 ==========
 
 // 获取中转站配置
-ipcMain.handle('get-proxy-config', () => {
+ipcMain.handle("get-proxy-config", () => {
   return store.getProxyConfig();
 });
 
 // 获取所有 Gemini Keys（包括 API 配置中同步的）
-ipcMain.handle('get-all-gemini-keys', () => {
+ipcMain.handle("get-all-gemini-keys", () => {
   return store.getAllGeminiKeys();
 });
 
 // 启动中转站
-ipcMain.handle('start-proxy-server', () => {
+ipcMain.handle("start-proxy-server", () => {
   try {
     const proxyConfig = store.getProxyConfig();
     const allKeys = store.getAllGeminiKeys();
-    
+
     if (allKeys.length === 0) {
-      return { success: false, error: '没有可用的 Gemini API Key，请先在 API 配置中添加 Gemini 配置' };
+      return {
+        success: false,
+        error: "没有可用的 Gemini API Key，请先在 API 配置中添加 Gemini 配置",
+      };
     }
-    
+
     // 中转站会自动从 store 读取网络代理配置
     proxyServer.start(allKeys, proxyConfig.port || 3001);
     store.setProxyEnabled(true);
-    return { success: true, port: proxyConfig.port || 3001, keyCount: allKeys.length };
+    return {
+      success: true,
+      port: proxyConfig.port || 3001,
+      keyCount: allKeys.length,
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }
 });
 
 // 停止中转站
-ipcMain.handle('stop-proxy-server', () => {
+ipcMain.handle("stop-proxy-server", () => {
   try {
     proxyServer.stop();
     store.setProxyEnabled(false);
@@ -559,97 +651,317 @@ ipcMain.handle('stop-proxy-server', () => {
 });
 
 // 获取中转站状态（增强版）
-ipcMain.handle('get-proxy-status', () => {
+ipcMain.handle("get-proxy-status", () => {
   const rawStatus = proxyServer.getStatus();
-  
+
   // 从 keys 获取 keyManager 状态
   const keyManagerStatus = rawStatus.keys || {};
   const keys = keyManagerStatus.keys || [];
-  
+
   // 计算运行时间格式化
-  const uptimeFormatted = rawStatus.uptime > 0 
-    ? formatUptime(rawStatus.uptime) 
-    : '--';
-  
+  const uptimeFormatted =
+    rawStatus.uptime > 0 ? formatUptime(rawStatus.uptime) : "--";
+
   return {
     running: rawStatus.running || false,
     port: rawStatus.port || 3001,
     uptime: rawStatus.uptime || 0,
     uptimeFormatted: uptimeFormatted,
-    
+
     // 汇总信息（直接从 keyManager 获取）
     total: keyManagerStatus.total || 0,
     available: keyManagerStatus.available || 0,
-    healthLevel: keyManagerStatus.healthLevel || 'healthy',
-    
+    healthLevel: keyManagerStatus.healthLevel || "healthy",
+
     // 统计信息
     stats: {
-      totalRequests: keyManagerStatus.stats?.totalRequests || rawStatus.stats?.totalRequests || 0,
-      successfulRequests: keyManagerStatus.stats?.totalSuccesses || rawStatus.stats?.successfulRequests || 0,
-      failedRequests: keyManagerStatus.stats?.totalFailures || rawStatus.stats?.failedRequests || 0,
-      successRate: keyManagerStatus.stats?.successRate 
-        ? `${keyManagerStatus.stats.successRate}%` 
-        : (rawStatus.stats?.successRate || '100%')
+      totalRequests:
+        keyManagerStatus.stats?.totalRequests ||
+        rawStatus.stats?.totalRequests ||
+        0,
+      successfulRequests:
+        keyManagerStatus.stats?.totalSuccesses ||
+        rawStatus.stats?.successfulRequests ||
+        0,
+      failedRequests:
+        keyManagerStatus.stats?.totalFailures ||
+        rawStatus.stats?.failedRequests ||
+        0,
+      successRate: keyManagerStatus.stats?.successRate
+        ? `${keyManagerStatus.stats.successRate}%`
+        : rawStatus.stats?.successRate || "100%",
     },
-    
+
     // 下次恢复时间
     nextRecoveryTime: keyManagerStatus.nextRecoveryTime || null,
     nextRecoveryFormatted: keyManagerStatus.nextRecoveryFormatted || null,
-    
+
     // Key 详情（直接传递 keyManager 的 keys 数据）
-    keys: keys.map(k => ({
+    keys: keys.map((k) => ({
       index: k.index,
       keyPreview: k.keyPreview,
       source: k.source,
       configName: k.configName,
       status: k.status,
-      
+
       // 状态显示
-      statusEmoji: k.statusEmoji || (k.status === 'active' ? '🟢' : (k.status === 'cooldown' ? '🟡' : '🔴')),
+      statusEmoji:
+        k.statusEmoji ||
+        (k.status === "active" ? "🟢" : k.status === "cooldown" ? "🟡" : "🔴"),
       statusText: k.statusText || k.status,
-      
+
       // 统计 - 使用正确的字段名 totalRequests/totalSuccesses/totalFailures
       totalRequests: k.totalRequests || 0,
       totalSuccesses: k.totalSuccesses || 0,
       totalFailures: k.totalFailures || 0,
       successRate: k.successRate || 100,
       avgResponseTime: k.avgResponseTime || 0,
-      
+
       // 冷却信息
       cooldownRemaining: k.cooldownFormatted || k.cooldownRemaining,
-      
+
       // 错误信息
       lastError: k.lastError,
-      lastErrorFormatted: k.lastErrorFormatted
+      lastErrorFormatted: k.lastErrorFormatted,
     })),
-    
+
     // 限制配置
-    limits: { rpmLimit: 15, dailyLimit: 1500 }
+    limits: { rpmLimit: 15, dailyLimit: 1500 },
   };
+});
+//确保主进程中监听到了对应的IPC通信事件
+// ipcMain.handle("send-message", async (event, message) => {
+//   console.log("收到消息:", message);
+//   return { success: true, reply: "消息已收到" };
+// });
+
+ipcMain.handle("open-file-dialog", async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ["openFile"],
+    filters: [{ name: "Images", extensions: ["jpg", "png", "gif"] }],
+  });
+  return result;
+});
+
+// 生成图片：使用 apiService 调用图片生成接口，主进程保存返回的 base64 为文件并返回路径，避免通过 IPC 传输超大 base64
+ipcMain.handle("generate-image", async (event, { prompt, options }) => {
+  try {
+    const activeConfig = await store.getActiveConfig();
+    if (!activeConfig || !activeConfig.apiKey) {
+      return { success: false, error: "未配置有效的 API 配置" };
+    }
+
+    // 调用 apiService 的通用接口（会检测是否为图片请求并走图片分支）
+    const messages = [{ role: "user", content: prompt }];
+    const result = await apiService.callOpenAICompatible(
+      messages,
+      activeConfig,
+    );
+
+    if (!result || result.success === false) {
+      return {
+        success: false,
+        error: result?.error || "图片生成失败",
+        debug: result?.debug || result,
+      };
+    }
+
+    const outFiles = [];
+    // result.data 可能是数组（来自 provider 的 data 字段）或直接是 base64 字符串
+    const dataItems = Array.isArray(result.data) ? result.data : [result.data];
+
+    // 保存到项目目录下的 iamges 文件夹，方便本地查看（按用户要求）
+    const imagesDir = path.join(__dirname, "iamges");
+    if (!fs.existsSync(imagesDir)) fs.mkdirSync(imagesDir, { recursive: true });
+
+    for (let i = 0; i < dataItems.length; i++) {
+      const item = dataItems[i];
+      if (!item) continue;
+
+      // 优先处理 b64_json 字段
+      const b64 =
+        item.b64_json ||
+        item.base64 ||
+        item.b64 ||
+        (typeof item === "string" ? item : null);
+      if (b64 && typeof b64 === "string") {
+        const cleaned = b64.replace(/\s+/g, "");
+        const buffer = Buffer.from(cleaned, "base64");
+        const filename = `gen_${Date.now()}_${i}.png`;
+        const savePath = path.join(imagesDir, filename);
+        fs.writeFileSync(savePath, buffer);
+        // 返回 file:// URI，renderer 端可以直接作为 img.src 使用
+        const fileUri = `file://${savePath.replace(/\\/g, "/")}`;
+        outFiles.push(fileUri);
+        continue;
+      }
+
+      // 如果返回的是 URL，直接返回 URL（renderer 将以 img.src 加载）
+      if (item.url && typeof item.url === "string") {
+        outFiles.push(item.url);
+        continue;
+      }
+
+      // 如果 item 为对象，并含有嵌套的 data 字段，尝试深搜 base64
+      const asJson = JSON.stringify(item || "");
+      const m = asJson.match(/[A-Za-z0-9+/=]{200,}/);
+      if (m) {
+        const cleaned = m[0].replace(/\s+/g, "");
+        const buffer = Buffer.from(cleaned, "base64");
+        const filename = `gen_${Date.now()}_${i}.png`;
+        const savePath = path.join(imagesDir, filename);
+        fs.writeFileSync(savePath, buffer);
+        const fileUri = `file://${savePath.replace(/\\/g, "/")}`;
+        outFiles.push(fileUri);
+      }
+    }
+
+    if (outFiles.length === 0) {
+      return { success: false, error: "未找到图片数据", raw: result };
+    }
+
+    return {
+      success: true,
+      files: outFiles,
+      model: result.model || null,
+      rawResponse: result.rawResponse || null,
+    };
+  } catch (error) {
+    console.error("generate-image 处理失败:", error);
+    return { success: false, error: error.message || String(error) };
+  }
+});
+//保存图片文件到本地
+ipcMain.handle("save-file", async (event, { base64Data, defaultFileName }) => {
+  try {
+    const result = await dialog.showSaveDialog({
+      title: "保存文件",
+      defaultPath: defaultFileName || "output.txt",
+    });
+    if (result.canceled) {
+      return { success: false, error: "用户取消保存" };
+    }
+    const buffer = Buffer.from(base64Data, "base64");
+    fs.writeFileSync(result.filePath, buffer);
+    return { success: true, path: result.filePath };
+  } catch (error) {
+    console.error("save-file 处理失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+//保存console日志到本地文件
+ipcMain.handle("save-log", async (event, { logContent }) => {
+  try {
+    const result = await dialog.showSaveDialog({
+      title: "保存日志文件",
+      defaultPath: `app_log_${new Date()
+        .toISOString()
+        .replace(/[:.]/g, "-")
+        .slice(0, -5)}.txt`,
+    });
+    if (result.canceled) {
+      return { success: false, error: "用户取消保存" };
+    }
+    fs.writeFileSync(result.filePath, logContent, "utf-8");
+    return { success: true, path: result.filePath };
+  } catch (error) {
+    console.error("save-log 处理失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+// ipcMain.handle("save-res-to-txt", async (event, resData) => {
+//   try {
+//     // 弹出文件保存对话框，让用户选择保存路径/文件名
+//     const { filePath } = await dialog.showSaveDialog({
+//       title: "保存res数据",
+//       defaultPath: `res-data-${Date.now()}.txt`,
+//       filters: [{ name: "Text Files", extensions: ["txt"] }],
+//     });
+
+//     if (!filePath) return { success: false, msg: "用户取消保存" };
+
+//     // 写入TXT文件（UTF-8编码）
+//     fs.writeFileSync(filePath, resData, "utf8");
+//     return { success: true, msg: `保存成功：${filePath}` };
+//   } catch (err) {
+//     return { success: false, msg: `保存失败：${err.message}` };
+//   }
+// });
+// 上传文档并保存到本地（用于兼容渲染进程上传）
+ipcMain.handle("upload-document", async (event, { base64File, fileName }) => {
+  try {
+    const uploadsDir = path.join(app.getPath("userData"), "uploads");
+    if (!fs.existsSync(uploadsDir))
+      fs.mkdirSync(uploadsDir, { recursive: true });
+
+    const safeName = `${Date.now()}_${fileName.replace(
+      /[^a-zA-Z0-9\.\-_]/g,
+      "_",
+    )}`;
+    const savePath = path.join(uploadsDir, safeName);
+
+    const buffer = Buffer.from(base64File, "base64");
+    fs.writeFileSync(savePath, buffer);
+
+    return { success: true, path: savePath, filename: fileName };
+  } catch (error) {
+    console.error("upload-document 处理失败:", error);
+    return { success: false, error: error.message };
+  }
+});
+
+// 分析文档：优先调用 apiService.analyzeDocument，如果未实现则保存文件并返回提示
+ipcMain.handle("analyze-document", async (event, { base64File, fileName }) => {
+  try {
+    if (apiService && typeof apiService.analyzeDocument === "function") {
+      return await apiService.analyzeDocument(base64File, fileName);
+    }
+
+    // 回退行为：保存文件到 uploads 并返回提示信息
+    const uploadsDir = path.join(app.getPath("userData"), "uploads");
+    if (!fs.existsSync(uploadsDir))
+      fs.mkdirSync(uploadsDir, { recursive: true });
+    const safeName = `${Date.now()}_${fileName.replace(
+      /[^a-zA-Z0-9\.\-_]/g,
+      "_",
+    )}`;
+    const savePath = path.join(uploadsDir, safeName);
+    const buffer = Buffer.from(base64File, "base64");
+    fs.writeFileSync(savePath, buffer);
+
+    return {
+      success: true,
+      content: `文件已保存到本地：${savePath}。主进程未实现自动分析，请在设置中配置支持文档分析的模型或手动查看。`,
+      model: "local",
+    };
+  } catch (error) {
+    console.error("analyze-document 处理失败:", error);
+    return { success: false, error: error.message };
+  }
 });
 
 // 测试单个 Key
-ipcMain.handle('test-proxy-key', async (event, { keyIndex }) => {
+ipcMain.handle("test-proxy-key", async (event, { keyIndex }) => {
   if (!proxyServer.isRunning) {
-    return { success: false, error: '中转站未运行' };
+    return { success: false, error: "中转站未运行" };
   }
-  
+
   const keyManager = proxyServer.getKeyManager();
   return await keyManager.testKey(keyIndex);
 });
 
 // 重置单个 Key
-ipcMain.handle('reset-proxy-key', (event, { keyIndex }) => {
+ipcMain.handle("reset-proxy-key", (event, { keyIndex }) => {
   if (!proxyServer.isRunning) {
-    return { success: false, error: '中转站未运行' };
+    return { success: false, error: "中转站未运行" };
   }
-  
+
   const keyManager = proxyServer.getKeyManager();
   return { success: keyManager.resetKey(keyIndex) };
 });
 
 // 添加额外的 Gemini Key（手动添加）
-ipcMain.handle('add-proxy-key', (event, { key }) => {
+ipcMain.handle("add-proxy-key", (event, { key }) => {
   const keyObj = store.addProxyKey(key);
   // 如果中转站正在运行，重新加载 Keys
   if (proxyServer.isRunning) {
@@ -659,7 +971,7 @@ ipcMain.handle('add-proxy-key', (event, { key }) => {
 });
 
 // 删除手动添加的 Key
-ipcMain.handle('remove-proxy-key', (event, { keyId }) => {
+ipcMain.handle("remove-proxy-key", (event, { keyId }) => {
   store.removeProxyKey(keyId);
   // 如果中转站正在运行，重新加载 Keys
   if (proxyServer.isRunning) {
@@ -669,7 +981,7 @@ ipcMain.handle('remove-proxy-key', (event, { keyId }) => {
 });
 
 // 切换 Key 启用状态
-ipcMain.handle('toggle-proxy-key', (event, { keyId, enabled }) => {
+ipcMain.handle("toggle-proxy-key", (event, { keyId, enabled }) => {
   store.toggleProxyKey(keyId, enabled);
   // 如果中转站正在运行，重新加载 Keys
   if (proxyServer.isRunning) {
@@ -679,13 +991,13 @@ ipcMain.handle('toggle-proxy-key', (event, { keyId, enabled }) => {
 });
 
 // 设置中转站端口
-ipcMain.handle('set-proxy-port', (event, { port }) => {
+ipcMain.handle("set-proxy-port", (event, { port }) => {
   store.setProxyPort(port);
   return { success: true };
 });
 
 // 设置是否自动同步 API 配置
-ipcMain.handle('set-auto-sync-api-configs', (event, { enabled }) => {
+ipcMain.handle("set-auto-sync-api-configs", (event, { enabled }) => {
   store.setAutoSyncApiConfigs(enabled);
   // 如果中转站正在运行，重新加载 Keys
   if (proxyServer.isRunning) {
@@ -697,73 +1009,84 @@ ipcMain.handle('set-auto-sync-api-configs', (event, { enabled }) => {
 // ========== 网络代理配置 ==========
 
 // 获取网络代理配置
-ipcMain.handle('get-network-proxy', () => {
+ipcMain.handle("get-network-proxy", () => {
   return store.getNetworkProxy();
 });
 
 // 设置网络代理配置（动态生效，无需重启）
-ipcMain.handle('set-network-proxy', (event, proxyConfig) => {
+ipcMain.handle("set-network-proxy", (event, proxyConfig) => {
   store.setNetworkProxy(proxyConfig);
   // 配置已保存到 store，proxy-server 和 key-manager 会动态读取
-  console.log(`🌐 网络代理配置已更新: ${proxyConfig.enabled ? `${proxyConfig.host}:${proxyConfig.port}` : '已禁用'}`);
-  return { success: true, needRestart: false };  // 不需要重启！
+  console.log(
+    `🌐 网络代理配置已更新: ${
+      proxyConfig.enabled ? `${proxyConfig.host}:${proxyConfig.port}` : "已禁用"
+    }`,
+  );
+  return { success: true, needRestart: false }; // 不需要重启！
 });
 
 // 测试网络代理连接
-ipcMain.handle('test-network-proxy', async (event, proxyConfig) => {
-  const https = require('https');
-  
+ipcMain.handle("test-network-proxy", async (event, proxyConfig) => {
+  const https = require("https");
+
   try {
-    const { HttpsProxyAgent } = require('https-proxy-agent');
+    const { HttpsProxyAgent } = require("https-proxy-agent");
     const proxyUrl = `http://${proxyConfig.host}:${proxyConfig.port}`;
     const agent = new HttpsProxyAgent(proxyUrl);
-    
+
     return new Promise((resolve) => {
       const startTime = Date.now();
-      
-      const req = https.request({
-        hostname: 'generativelanguage.googleapis.com',
-        port: 443,
-        path: '/v1beta/models',
-        method: 'GET',
-        agent: agent,
-        timeout: 15000
-      }, (res) => {
-        const responseTime = Date.now() - startTime;
-        // 能连接就算成功（即使返回 401）
-        if (res.statusCode === 200 || res.statusCode === 401 || res.statusCode === 403) {
-          resolve({ 
-            success: true, 
-            responseTime,
-            message: `代理连接成功 (${responseTime}ms)`
-          });
-        } else {
-          resolve({ 
-            success: false, 
-            error: `HTTP ${res.statusCode}`,
-            responseTime
-          });
-        }
-        res.resume(); // 消费响应
-      });
-      
-      req.on('error', (err) => {
-        resolve({ 
-          success: false, 
-          error: err.message.includes('ECONNREFUSED') 
-            ? '无法连接到代理服务器，请检查代理是否启动'
-            : err.message
+
+      const req = https.request(
+        {
+          hostname: "generativelanguage.googleapis.com",
+          port: 443,
+          path: "/v1beta/models",
+          method: "GET",
+          agent: agent,
+          timeout: 15000,
+        },
+        (res) => {
+          const responseTime = Date.now() - startTime;
+          // 能连接就算成功（即使返回 401）
+          if (
+            res.statusCode === 200 ||
+            res.statusCode === 401 ||
+            res.statusCode === 403
+          ) {
+            resolve({
+              success: true,
+              responseTime,
+              message: `代理连接成功 (${responseTime}ms)`,
+            });
+          } else {
+            resolve({
+              success: false,
+              error: `HTTP ${res.statusCode}`,
+              responseTime,
+            });
+          }
+          res.resume(); // 消费响应
+        },
+      );
+
+      req.on("error", (err) => {
+        resolve({
+          success: false,
+          error: err.message.includes("ECONNREFUSED")
+            ? "无法连接到代理服务器，请检查代理是否启动"
+            : err.message,
         });
       });
-      
-      req.on('timeout', () => {
+
+      req.on("timeout", () => {
         req.destroy();
-        resolve({ 
-          success: false, 
-          error: '代理连接超时，请检查代理配置'
+        resolve({
+          success: false,
+          error: "代理连接超时，请检查代理配置",
         });
       });
-      
+
       req.end();
     });
   } catch (err) {
@@ -772,7 +1095,7 @@ ipcMain.handle('test-network-proxy', async (event, proxyConfig) => {
 });
 
 // 刷新中转站 Keys（当 API 配置变化时调用）
-ipcMain.handle('refresh-proxy-keys', () => {
+ipcMain.handle("refresh-proxy-keys", () => {
   if (proxyServer.isRunning) {
     proxyServer.reloadKeys(store.getAllGeminiKeys());
   }
@@ -780,154 +1103,176 @@ ipcMain.handle('refresh-proxy-keys', () => {
 });
 
 // 测试中转站连接
-ipcMain.handle('test-proxy-connection', async () => {
+ipcMain.handle("test-proxy-connection", async () => {
   return await proxyServer.testConnection();
 });
 
 // 重置所有 Key
-ipcMain.handle('reset-all-proxy-keys', () => {
+ipcMain.handle("reset-all-proxy-keys", () => {
   return proxyServer.resetAllKeys();
 });
 
 // ========== 提示词模板相关 IPC 处理 ==========
 
 // 获取预设模板配置
-ipcMain.handle('get-builtin-templates', () => {
+ipcMain.handle("get-builtin-templates", () => {
   try {
-    const templatePath = path.join(__dirname, 'config', 'prompt-templates.json');
+    const templatePath = path.join(
+      __dirname,
+      "config",
+      "prompt-templates.json",
+    );
     if (fs.existsSync(templatePath)) {
-      const content = fs.readFileSync(templatePath, 'utf-8');
+      const content = fs.readFileSync(templatePath, "utf-8");
       return JSON.parse(content);
     }
     return { categories: [], quickAccess: [], templates: [] };
   } catch (error) {
-    console.error('读取模板配置失败:', error);
+    console.error("读取模板配置失败:", error);
     return { categories: [], quickAccess: [], templates: [] };
   }
 });
 
 // 获取用户自定义模板
-ipcMain.handle('get-custom-templates', () => {
+ipcMain.handle("get-custom-templates", () => {
   return store.getCustomTemplates();
 });
 
 // 添加自定义模板
-ipcMain.handle('add-custom-template', (event, { template }) => {
+ipcMain.handle("add-custom-template", (event, { template }) => {
   return store.addCustomTemplate(template);
 });
 
 // 更新自定义模板
-ipcMain.handle('update-custom-template', (event, { id, updates }) => {
+ipcMain.handle("update-custom-template", (event, { id, updates }) => {
   return store.updateCustomTemplate(id, updates);
 });
 
 // 删除自定义模板
-ipcMain.handle('delete-custom-template', (event, { id }) => {
+ipcMain.handle("delete-custom-template", (event, { id }) => {
   store.deleteCustomTemplate(id);
   return { success: true };
 });
 
 // 获取快捷访问模板列表
-ipcMain.handle('get-quick-access-templates', () => {
+ipcMain.handle("get-quick-access-templates", () => {
   return store.getQuickAccessTemplates();
 });
 
 // 设置快捷访问模板列表
-ipcMain.handle('set-quick-access-templates', (event, { templateIds }) => {
+ipcMain.handle("set-quick-access-templates", (event, { templateIds }) => {
   store.setQuickAccessTemplates(templateIds);
   return { success: true };
 });
 
 // 创建自定义菜单
 function createCustomMenu() {
-  const isMac = process.platform === 'darwin';
-  
+  const isMac = process.platform === "darwin";
+
   const template = [
     // macOS 需要应用菜单
-    ...(isMac ? [{
-      label: app.name,
-      submenu: [
-        { label: '关于', role: 'about' },
-        { type: 'separator' },
-        { label: '设置', click: () => { if (settingsWindow) settingsWindow.show(); else createSettingsWindow(); } },
-        { type: 'separator' },
-        { label: '隐藏', role: 'hide' },
-        { label: '隐藏其他', role: 'hideOthers' },
-        { label: '显示全部', role: 'unhide' },
-        { type: 'separator' },
-        { label: '退出', role: 'quit' }
-      ]
-    }] : []),
+    ...(isMac
+      ? [
+          {
+            label: app.name,
+            submenu: [
+              { label: "关于", role: "about" },
+              { type: "separator" },
+              {
+                label: "设置",
+                click: () => {
+                  if (settingsWindow) settingsWindow.show();
+                  else createSettingsWindow();
+                },
+              },
+              { type: "separator" },
+              { label: "隐藏", role: "hide" },
+              { label: "隐藏其他", role: "hideOthers" },
+              { label: "显示全部", role: "unhide" },
+              { type: "separator" },
+              { label: "退出", role: "quit" },
+            ],
+          },
+        ]
+      : []),
     // 文件菜单
     {
-      label: '文件',
+      label: "文件",
       submenu: [
-        { label: '设置', click: () => { if (settingsWindow) settingsWindow.show(); else createSettingsWindow(); } },
-        { type: 'separator' },
-        isMac ? { label: '关闭窗口', role: 'close' } : { label: '退出', role: 'quit' }
-      ]
+        {
+          label: "设置",
+          click: () => {
+            if (settingsWindow) settingsWindow.show();
+            else createSettingsWindow();
+          },
+        },
+        { type: "separator" },
+        isMac
+          ? { label: "关闭窗口", role: "close" }
+          : { label: "退出", role: "quit" },
+      ],
     },
     // 编辑菜单
     {
-      label: '编辑',
+      label: "编辑",
       submenu: [
-        { label: '撤销', role: 'undo' },
-        { label: '重做', role: 'redo' },
-        { type: 'separator' },
-        { label: '剪切', role: 'cut' },
-        { label: '复制', role: 'copy' },
-        { label: '粘贴', role: 'paste' },
-        { label: '删除', role: 'delete' },
-        { type: 'separator' },
-        { label: '全选', role: 'selectAll' }
-      ]
+        { label: "撤销", role: "undo" },
+        { label: "重做", role: "redo" },
+        { type: "separator" },
+        { label: "剪切", role: "cut" },
+        { label: "复制", role: "copy" },
+        { label: "粘贴", role: "paste" },
+        { label: "删除", role: "delete" },
+        { type: "separator" },
+        { label: "全选", role: "selectAll" },
+      ],
     },
     // 视图菜单
     {
-      label: '视图',
+      label: "视图",
       submenu: [
-        { label: '重新加载', role: 'reload' },
-        { label: '强制重新加载', role: 'forceReload' },
-        { label: '开发者工具', role: 'toggleDevTools' },
-        { type: 'separator' },
-        { label: '实际大小', role: 'resetZoom' },
-        { label: '放大', role: 'zoomIn' },
-        { label: '缩小', role: 'zoomOut' },
-        { type: 'separator' },
-        { label: '全屏', role: 'togglefullscreen' }
-      ]
+        { label: "重新加载", role: "reload" },
+        { label: "强制重新加载", role: "forceReload" },
+        { label: "开发者工具", role: "toggleDevTools" },
+        { type: "separator" },
+        { label: "实际大小", role: "resetZoom" },
+        { label: "放大", role: "zoomIn" },
+        { label: "缩小", role: "zoomOut" },
+        { type: "separator" },
+        { label: "全屏", role: "togglefullscreen" },
+      ],
     },
     // 窗口菜单
     {
-      label: '窗口',
+      label: "窗口",
       submenu: [
-        { label: '最小化', role: 'minimize' },
-        { label: '缩放', role: 'zoom' },
-        ...(isMac ? [
-          { type: 'separator' },
-          { label: '前置所有窗口', role: 'front' },
-          { type: 'separator' },
-          { label: '窗口', role: 'window' }
-        ] : [
-          { label: '关闭', role: 'close' }
-        ])
-      ]
+        { label: "最小化", role: "minimize" },
+        { label: "缩放", role: "zoom" },
+        ...(isMac
+          ? [
+              { type: "separator" },
+              { label: "前置所有窗口", role: "front" },
+              { type: "separator" },
+              { label: "窗口", role: "window" },
+            ]
+          : [{ label: "关闭", role: "close" }]),
+      ],
     },
     // 帮助菜单
     {
-      label: '帮助',
+      label: "帮助",
       submenu: [
         {
-          label: '查看文档',
+          label: "查看文档",
           click: async () => {
-            const { shell } = require('electron');
-            await shell.openExternal('https://github.com/');
-          }
+            const { shell } = require("electron");
+            await shell.openExternal("https://github.com/");
+          },
         },
-        { type: 'separator' },
-        { label: '关于 Yuns桌面助手', click: () => showAboutDialog() }
-      ]
-    }
+        { type: "separator" },
+        { label: "关于 AI运营桌面助手", click: () => showAboutDialog() },
+      ],
+    },
   ];
 
   const menu = Menu.buildFromTemplate(template);
@@ -936,13 +1281,13 @@ function createCustomMenu() {
 
 // 关于对话框
 function showAboutDialog() {
-  const { dialog } = require('electron');
+  const { dialog } = require("electron");
   dialog.showMessageBox({
-    type: 'info',
-    title: '关于 Yuns桌面助手',
-    message: 'Yuns桌面助手',
-    detail: `版本: 2.0.0\n作者: 齐匀升\n\n一个智能的桌面AI助手，支持多模型对话和屏幕视觉分析。`,
-    buttons: ['确定']
+    type: "info",
+    title: "关于 AI运营桌面助手",
+    message: "AI运营桌面助手",
+    // detail: `版本: 2.0.0\n作者: 齐匀升\n\n一个智能的桌面AI助手，支持多模型对话和屏幕视觉分析。`,
+    buttons: ["确定"],
   });
 }
 
@@ -950,16 +1295,16 @@ function showAboutDialog() {
 app.whenReady().then(async () => {
   // 创建自定义菜单（如果想隐藏菜单，注释这一行）
   createCustomMenu();
-  
+
   // 如果想完全隐藏菜单栏，取消下面这行的注释：
   // Menu.setApplicationMenu(null);
-  
+
   createPetWindow();
 
   // 自动打开对话窗口（如果已启用）
-  const autoOpenChat = store.get('autoOpenChat', false);
+  const autoOpenChat = store.get("autoOpenChat", false);
   if (autoOpenChat) {
-    console.log('💬 自动打开对话窗口...');
+    console.log("💬 自动打开对话窗口...");
     setTimeout(() => {
       createChatWindow();
     }, 500); // 延迟500ms，确保宠物窗口先加载完成
@@ -970,51 +1315,51 @@ app.whenReady().then(async () => {
   if (proxyConfig.enabled) {
     const allKeys = store.getAllGeminiKeys();
     if (allKeys.length > 0) {
-      console.log('🚀 自动启动 Gemini API 中转站...');
+      console.log("🚀 自动启动 Gemini API 中转站...");
       proxyServer.start(allKeys, proxyConfig.port || 3001);
     } else {
-      console.log('⚠️ 中转站已启用但没有可用的 Gemini Key');
+      console.log("⚠️ 中转站已启用但没有可用的 Gemini Key");
     }
   }
 
   // 自动连接已启用的 MCP 服务器
-  const mcpEnabled = store.get('mcpEnabled', false);
+  const mcpEnabled = store.get("mcpEnabled", false);
   if (mcpEnabled) {
-    console.log('🛠️ MCP 功能已启用，正在自动连接服务器...');
+    console.log("🛠️ MCP 功能已启用，正在自动连接服务器...");
     try {
       await mcpClient.initializeFromConfig();
       const connectedServers = mcpClient.getConnectedServers();
       console.log(`✅ 已自动连接 ${connectedServers.length} 个 MCP 服务器`);
     } catch (error) {
-      console.error('❌ MCP 自动连接失败:', error.message);
+      console.error("❌ MCP 自动连接失败:", error.message);
     }
   }
 
-  app.on('activate', () => {
+  app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createPetWindow();
     }
   });
 });
 
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') {
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
     app.quit();
   }
 });
 
 // 应用退出时清理
-app.on('before-quit', async () => {
+app.on("before-quit", async () => {
   // 停止中转站
   proxyServer.stop();
-  
+
   // 断开所有 MCP 连接
   try {
     await mcpClient.closeAll();
-    console.log('🛠️ 已断开所有 MCP 连接');
+    console.log("🛠️ 已断开所有 MCP 连接");
   } catch (error) {
-    console.error('MCP 断开失败:', error.message);
+    console.error("MCP 断开失败:", error.message);
   }
-  
-  console.log('👋 应用正在退出...');
+
+  console.log("👋 应用正在退出...");
 });

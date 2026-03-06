@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>设置 - Yuns桌面助手</title>
+  <title>设置 - AI运营桌面助手</title>
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
@@ -25,10 +25,12 @@
           <span class="nav-icon">🛠️</span>
           <span class="nav-text">MCP 工具</span>
         </button>
+        <!--
         <button class="nav-item" data-tab="proxy">
           <span class="nav-icon">🔄</span>
           <span class="nav-text">API 中转站</span>
         </button>
+        -->
         <button class="nav-item" data-tab="general">
           <span class="nav-icon">⚙️</span>
           <span class="nav-text">通用设置</span>
@@ -127,7 +129,7 @@
         </div>
       </div>
 
-      <!-- Gemini API 中转站页面 -->
+      <!-- Gemini API 中转站页面
       <div id="proxy-tab" class="tab-content">
         <div class="tab-header">
           <h1>Gemini API 中转站</h1>
@@ -169,7 +171,7 @@
           </div>
           
           <div class="settings-section">
-            <!-- 状态面板 -->
+            
             <div id="proxy-status-panel" class="proxy-status-panel">
               <div class="status-header">
                 <div class="status-main">
@@ -182,7 +184,6 @@
                 </div>
               </div>
               
-              <!-- 详细状态（运行时显示） -->
               <div id="proxy-status-details" class="status-details hidden">
                 <div class="status-stats">
                   <div class="stat-item">
@@ -203,13 +204,11 @@
                   </div>
                 </div>
                 
-                <!-- 健康度指示 -->
                 <div class="health-indicator" id="health-indicator">
                   <span class="health-icon">🟢</span>
                   <span class="health-text">服务健康</span>
                 </div>
                 
-                <!-- 下次恢复倒计时 -->
                 <div id="next-recovery" class="next-recovery hidden">
                   <span class="recovery-icon">⏳</span>
                   <span class="recovery-text">下一个 Key 将在 <strong id="recovery-countdown">--</strong> 后恢复</span>
@@ -218,7 +217,6 @@
             </div>
           </div>
           
-          <!-- Gemini Keys 列表 -->
           <div class="settings-section">
             <div class="section-header">
               <h3>🔶 Gemini API Keys</h3>
@@ -236,13 +234,13 @@
             <div id="manual-gemini-keys-list" class="keys-list"></div>
           </div>
           
-          <!-- 使用说明 -->
+         
           <div class="proxy-info-section">
             <h3>📖 使用说明</h3>
             
             <div class="info-box highlight">
-              <h4>🐕 桌宠自动使用</h4>
-              <p>启用中转站后，桌宠的 AI 助手会自动使用多 Key 轮换，一个 Key 的免费额度用完会自动切换到下一个！</p>
+              <h4>🐕 AI自动使用</h4>
+              <p>启用中转站后，AI 助手会自动使用多 Key 轮换，一个 Key 的免费额度用完会自动切换到下一个！</p>
             </div>
             
             <div class="info-box">
@@ -270,7 +268,7 @@
           </div>
         </div>
       </div>
-
+       -->
       <!-- 通用设置页面 -->
       <div id="general-tab" class="tab-content">
         <div class="tab-header">
@@ -283,8 +281,8 @@
             <h3>窗口设置</h3>
             <div class="setting-item">
               <div class="setting-info">
-                <label>宠物窗口始终置顶</label>
-                <p class="setting-desc">开启后，桌面宠物将显示在所有窗口之上</p>
+                <label>LOGO窗口始终置顶</label>
+                <p class="setting-desc">开启后，桌面LOGO将显示在所有窗口之上</p>
               </div>
               <label class="switch">
                 <input type="checkbox" id="always-on-top">
@@ -390,19 +388,19 @@
         
         <div class="tab-body">
           <div class="settings-section">
-            <h3>桌面宠物</h3>
+            <h3>桌面LOGO</h3>
             <div class="setting-item">
               <div class="setting-info">
-                <label>宠物图片</label>
-                <p class="setting-desc">当前使用：柴犬照片（可拖拽图片到宠物上更换）</p>
+                <label>LOGO图片</label>
+                <p class="setting-desc">当前使用：AI照片（可拖拽图片到宠物上更换）</p>
               </div>
               <button class="secondary-btn" id="reset-pet-image">重置为默认</button>
             </div>
             
             <div class="setting-item">
               <div class="setting-info">
-                <label>宠物大小</label>
-                <p class="setting-desc">调整桌面宠物的显示大小</p>
+                <label>LOGO大小</label>
+                <p class="setting-desc">调整桌面LOGO的显示大小</p>
               </div>
               <select id="pet-size" class="setting-select">
                 <option value="small">小（150x150）</option>
@@ -445,7 +443,7 @@
                 <p class="setting-desc">选择对话窗口的强调色</p>
               </div>
               <select id="theme-select" class="setting-select">
-                <option value="shiba" selected>🐕 柴犬橙</option>
+                <option value="shiba" selected>♥ 活力橙</option>
                 <option value="blue">💙 天空蓝</option>
                 <option value="purple">💜 优雅紫</option>
                 <option value="green">💚 清新绿</option>
@@ -470,26 +468,26 @@
       <!-- 关于页面 -->
       <div id="about-tab" class="tab-content">
         <div class="tab-header">
-          <h1>关于 Yuns桌面助手</h1>
+          <h1>关于 AI运营桌面助手</h1>
           <p class="tab-description">应用信息和版本详情</p>
         </div>
         
         <div class="tab-body">
           <div class="about-content">
             <div class="about-logo">
-              <img src="../assets/shiba.jpg" alt="Yuns" class="about-avatar">
-              <h2>Yuns桌面助手</h2>
+              <img src="../assets/aiLogo.png" alt="AI运营" class="about-avatar">
+              <h2>AI运营桌面助手</h2>
               <p class="version">版本 2.1.0</p>
             </div>
             
-            <div class="about-info">
+          <!--  <div class="about-info">
               <div class="info-item">
                 <span class="info-label">作者：</span>
                 <span class="info-value">齐匀升</span>
               </div>
               <div class="info-item">
                 <span class="info-label">联系方式：</span>
-                <span class="info-value">qiyunsheng919@gmail.com</span>
+                <span class="info-value">qiAI运营heng919@gmail.com</span>
               </div>
               <div class="info-item">
                 <span class="info-label">描述：</span>
@@ -504,11 +502,11 @@
                 <span class="info-value">Electron, Node.js, JavaScript</span>
               </div>
             </div>
-
+            -->
             <div class="about-features">
               <h3>主要功能</h3>
               <ul>
-                <li>🐕 桌面悬浮宠物，随时陪伴</li>
+                <li>AI 桌面悬浮图标，随时响应</li>
                 <li>💬 多模型 AI 对话，智能应答</li>
                 <li>📸 屏幕截图分析，视觉理解</li>
                 <li>🔌 多 API 配置，灵活切换</li>
@@ -547,13 +545,17 @@
               <option value="openai" data-icon="openai">OpenAI</option>
               <option value="claude" data-icon="claude">Anthropic Claude</option>
               <option value="groq" data-icon="groq">Groq (免费高速)</option>
+            <!--  <option value="openai-img" data-icon="openai">OpenAI-image</option>
+            -->
             </optgroup>
+            <!--
             <optgroup label="国内服务">
               <option value="zhipu" data-icon="zhipu">智谱 GLM</option>
               <option value="moonshot" data-icon="moonshot">月之暗面 Kimi</option>
               <option value="yi" data-icon="yi">零一万物 Yi</option>
               <option value="siliconflow" data-icon="siliconflow">硅基流动</option>
             </optgroup>
+            -->
             <optgroup label="其他">
               <option value="custom" data-icon="custom">自定义 API</option>
             </optgroup>

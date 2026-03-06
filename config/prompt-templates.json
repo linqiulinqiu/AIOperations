@@ -1,7 +1,28 @@
 {
-  "categories": ["快速处理", "编程开发", "文档写作", "学习研究", "日常提效", "自定义"],
-  "quickAccess": ["summarize", "translate", "polish", "explain"],
+  "categories": [
+    "快速处理",
+    "编程开发",
+    "文档写作",
+    "学习研究",
+    "日常提效",
+    "自定义"
+  ],
+  "quickAccess": [
+    "generateImage",
+    "summarize",
+    "translate",
+    "polish",
+    "explain"
+  ],
   "templates": [
+    {
+      "id": "generateImage",
+      "name": "生成图片",
+      "icon": "🖼️",
+      "category": "快速处理",
+      "prompt": "*帮我生成图片*：\n\n{{text}}",
+      "isBuiltin": true
+    },
     {
       "id": "summarize",
       "name": "总结要点",
@@ -188,4 +209,3 @@
     }
   ]
 }
-
